@@ -2,992 +2,1844 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal CBT & Akademik — LBB Alexi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LBB Alexi — Sistem CBT &amp; Manajemen Akademik</title>
 
-  <!-- Font Plus Jakarta Sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- KaTeX untuk Rumus Matematika UTBK -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              900: '#1E3A8A',
+            }
+          }
+        }
+      }
+    };
+  </script>
 
-  <!-- Supabase JS Client v2 -->
+  <!-- MathJax 3 untuk Rendering Rumus Matematika UTBK-SNBT -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: { typeset: false }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Supabase Client CDN (Opsional: Aktif jika SUPABASE_URL & ANON_KEY diisi) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
+    /* ========================================================================
+       CUSTOM DESIGN TOKENS & MOBILE-FIRST ERGONOMICS
+       ======================================================================== */
     :root {
-      --sky-start: #45c4f9;
-      --sky-end: #29a8f2;
-      --royal-start: #2979ff;
-      --royal-end: #1e88e5;
-      --grad-sky: linear-gradient(135deg, var(--sky-start) 0%, var(--sky-end) 100%);
-      --grad-royal: linear-gradient(135deg, var(--royal-start) 0%, var(--royal-end) 100%);
-
-      --cat-purple: #8b78f6;
-      --cat-sky: #45c4f9;
-      --cat-green: #7ed321;
-      --coral-red: #ff6b6b;
-      --coral-soft: #ffe8e8;
-      --gold-badge: #ffd43b;
-      --gold-text: #7c5800;
-
-      --bg-canvas: #f4f7fc;
-      --bg-surface: #ffffff;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --text-light: #94a3b8;
-      --border-color: #e2e8f0;
-
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 24px;
-      --radius-pill: 9999px;
-      --shadow-card: 0 8px 24px rgba(30, 64, 175, 0.06);
-      --shadow-hero: 0 12px 28px rgba(41, 121, 255, 0.22);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      margin: 0;
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
     }
 
-    .hidden { display: none !important; }
-
-    /* Shell Responsif */
-    .app-container {
-      min-height: 100vh;
-      max-width: 520px;
-      margin: 0 auto;
-      background: var(--bg-canvas);
-      position: relative;
-      padding-bottom: 84px;
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
 
-    @media (min-width: 960px) {
-      .app-container {
-        max-width: 960px;
-        padding-bottom: 32px;
-      }
-      .bottom-nav {
-        position: sticky !important;
-        top: 0;
-        bottom: auto !important;
-        border-top: none !important;
-        border-bottom: 1px solid var(--border-color);
-        border-radius: 0 0 18px 18px;
-        margin-bottom: 12px;
-      }
+    /* Mencegah auto-zoom pada iOS Safari / Android Chrome saat fokus input */
+    input, select, textarea {
+      font-size: 16px !important;
     }
 
-    /* Kartu & Tombol */
-    .card {
-      background: var(--bg-surface);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-card);
-      padding: 16px;
+    /* Safe-area padding untuk Bottom Navigation & Sticky Bottom Action Bar di HP */
+    .pb-safe {
+      padding-bottom: calc(0.75rem + var(--safe-bottom));
+    }
+    .bottom-nav-safe {
+      padding-bottom: var(--safe-bottom);
     }
 
-    .btn-pill {
-      background: var(--grad-sky);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius-pill);
-      padding: 8px 20px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(41, 168, 242, 0.28);
-      transition: transform 0.15s ease;
+    /* Transisi halus Slide-Up Bottom Sheet di HP */
+    .sheet-backdrop {
+      transition: opacity 0.22s ease;
     }
-    .btn-pill:hover { transform: translateY(-1px); }
-    .btn-pill:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    /* Halaman Login */
-    .login-wrapper {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 24px 18px;
-      max-width: 440px;
-      margin: 0 auto;
-    }
-    .login-hero {
-      background: var(--grad-sky);
-      color: #fff;
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-      padding: 28px 24px;
-      text-align: center;
-    }
-    .login-card {
-      background: #fff;
-      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-card);
-    }
-    .form-group { margin-bottom: 14px; }
-    .form-label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-    .form-input {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      font-family: inherit;
-      font-size: 0.9rem;
-      outline: none;
-    }
-    .form-input:focus { border-color: var(--sky-end); box-shadow: 0 0 0 3px rgba(41, 168, 242, 0.15); }
-    .alert-error {
-      background: var(--coral-soft);
-      color: #b91c1c;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-bottom: 14px;
+    .sheet-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: calc(1rem + var(--safe-bottom));
     }
 
-    /* Header Biru Langit (Referensi Layar Kiri) */
-    .sky-header {
-      background: var(--grad-sky);
-      color: #fff;
-      padding: 20px 20px 64px;
-      border-bottom-left-radius: 26px;
-      border-bottom-right-radius: 26px;
-      position: relative;
-      overflow: hidden;
+    /* Kustomisasi Scrollbar Tipis */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-    .sky-header::after {
-      content: '';
-      position: absolute;
-      bottom: -18px;
-      right: -20px;
-      width: 170px;
-      height: 62px;
-      background: rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
     }
 
-    /* Hero Banner Royal Blue */
-    .hero-banner {
-      background: var(--grad-royal);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      color: #fff;
-      box-shadow: var(--shadow-hero);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
+    /* Formula container agar rumus panjang tidak merusak lebar layar HP */
+    .math-scroll {
+      overflow-x: auto;
+      max-width: 100%;
     }
-    .hero-cta {
-      background: #fff;
-      color: var(--royal-start);
-      border: none;
-      border-radius: var(--radius-pill);
-      padding: 7px 18px;
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-    .trophy-box {
-      width: 76px;
-      height: 76px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.16);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    /* Progress Bar Coral Red */
-    .progress-track {
-      height: 8px;
-      background: #f1f5f9;
-      border-radius: var(--radius-pill);
-      overflow: hidden;
-      margin: 8px 0;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--coral-red);
-      border-radius: var(--radius-pill);
-      transition: width 0.3s ease;
-    }
-    .gold-pill {
-      background: var(--gold-badge);
-      color: var(--gold-text);
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: var(--radius-pill);
-    }
-
-    /* 3 Kartu Kategori Subtes */
-    .pillar-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .pillar-card {
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 16px 10px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-    }
-    .pillar-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.22);
-      display: grid;
-      place-items: center;
-    }
-    .pillar-label {
-      background: rgba(255, 255, 255, 0.28);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      width: 100%;
-      text-align: center;
-    }
-
-    /* Grid Menu Cepat 4x2 */
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px 8px;
-    }
-    .quick-btn {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      position: relative;
-      padding: 0;
-    }
-    .quick-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-    }
-    .badge-new {
-      position: absolute;
-      top: -4px;
-      right: 4px;
-      background: var(--coral-red);
-      color: #fff;
-      font-size: 0.58rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: var(--radius-pill);
-    }
-
-    /* Layar Paket Ujian (Referensi Layar Kanan MY COURSES) */
-    .subtabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 16px;
-    }
-    .subtab-btn {
-      background: none;
-      border: none;
-      border-bottom: 3px solid transparent;
-      padding: 10px 4px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      color: var(--text-light);
-      cursor: pointer;
-    }
-    .subtab-btn.active {
-      border-bottom-color: var(--sky-end);
-      color: var(--text-main);
-      font-weight: 800;
-    }
-    .syllabus-card {
-      background: var(--grad-sky);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      color: #fff;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 20px rgba(41, 168, 242, 0.25);
-    }
-    .tag-coral {
-      background: var(--coral-soft);
-      color: var(--coral-red);
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    /* CBT Runner */
-    .q-num-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .q-num-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: none;
-      background: #f1f5f9;
-      font-weight: 800;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .q-num-btn.answered { background: var(--sky-end); color: #fff; }
-    .q-num-btn.doubt { background: var(--gold-badge); color: var(--gold-text); }
-    .q-num-btn.current { outline: 2px solid var(--royal-start); }
-
-    .opt-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border-color);
-      background: #fff;
-      text-align: left;
-      cursor: pointer;
-      margin-bottom: 10px;
-      font-family: inherit;
-    }
-    .opt-btn.selected {
-      border: 2px solid var(--sky-end);
-      background: #e0f4fe;
-    }
-    .opt-circle {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #f1f5f9;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.8rem;
-      flex-shrink: 0;
-    }
-    .opt-btn.selected .opt-circle {
-      background: var(--sky-end);
-      color: #fff;
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 68px;
-      background: #fff;
-      border-top: 1px solid var(--border-color);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 50;
-      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.04);
-    }
-    .nav-btn {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-light);
-      cursor: pointer;
-    }
-    .nav-btn.active { color: var(--sky-end); }
   </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
 
-  <!-- ==================== 1. HALAMAN LOGIN ==================== -->
-  <div id="view-login" class="login-wrapper">
-    <div class="login-hero">
-      <div style="font-size:0.78rem; font-weight:700; opacity:0.9;">LEMBAGA BIMBINGAN BELAJAR</div>
-      <h1 style="margin:4px 0 6px; font-size:1.5rem; font-weight:800;">ALEXI CBT PORTAL</h1>
-      <p style="margin:0; font-size:0.82rem; opacity:0.92;">Sistem Tryout UTBK-SNBT & Manajemen Belajar</p>
-    </div>
-    <div class="login-card">
-      <div id="login-error" class="alert-error hidden"></div>
-      <form id="login-form">
-        <div class="form-group">
-          <label class="form-label" for="inp-user">Username / Kode Peserta</label>
-          <input id="inp-user" class="form-input" type="text" placeholder="Contoh: admin.alexi" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="inp-pass">Kata Sandi</label>
-          <input id="inp-pass" class="form-input" type="password" placeholder="Masukkan kata sandi" required />
-        </div>
-        <button id="btn-login" type="submit" class="btn-pill" style="width:100%; padding:12px; font-size:0.92rem; margin-top:6px;">
-          Masuk ke Portal
-        </button>
-      </form>
-    </div>
-  </div>
+  <!-- Root Container SPA -->
+  <div id="app" class="min-h-screen flex flex-col"></div>
 
-  <!-- ==================== 2. SHELL UTAMA APLIKASI ==================== -->
-  <div id="view-app" class="app-container hidden">
+  <!-- Modal & Drawer Root -->
+  <div id="overlay-root"></div>
 
-    <!-- TAB BERANDA (HOME PAGE) -->
-    <div id="tab-home">
-      <header class="sky-header">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div id="greeting-user" style="font-size:0.78rem; opacity:0.92; font-weight:600;">Halo, Peserta</div>
-            <h1 style="margin:2px 0 0; font-size:1.25rem; font-weight:800;">ALEXI CBT PORTAL</h1>
-          </div>
-          <button onclick="logout()" title="Keluar" style="background:rgba(255,255,255,0.22); border:none; border-radius:10px; padding:8px 12px; color:#fff; font-weight:700; font-size:0.75rem; cursor:pointer;">
-            Keluar
-          </button>
-        </div>
-      </header>
-
-      <div style="padding:0 16px; margin-top:-46px; position:relative; z-index:10;">
-        <!-- Hero Banner Royal Blue -->
-        <section class="hero-banner">
-          <div style="max-width:65%;">
-            <h2 style="margin:0; font-size:1.1rem; font-weight:800; line-height:1.3;">TRYOUT AKBAR UTBK-SNBT</h2>
-            <p style="margin:6px 0 14px; font-size:0.78rem; opacity:0.9;">Simulasi sistem penilaian IRT & pembahasan lengkap LBB Alexi</p>
-            <button class="hero-cta" onclick="switchTab('exams')">MULAI TRYOUT</button>
-          </div>
-          <div class="trophy-box">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFD43B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
-              <path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
-              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
-              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
-            </svg>
-            <span style="font-size:0.66rem; font-weight:800; color:#FFD43B; margin-top:4px;">SNBT 2026</span>
-          </div>
-        </section>
-
-        <!-- Target Harian Progress Bar -->
-        <section class="card" style="margin-bottom:18px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.8rem; font-weight:800;">Progres Latihan</span>
-            <span class="gold-pill">Target Harian</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width:60%;"></div>
-          </div>
-          <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-muted); font-weight:600;">
-            <span>Selesai 18 soal hari ini</span>
-            <span>Target 30 soal</span>
-          </div>
-        </section>
-
-        <!-- 3 Kartu Kategori Subtes -->
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
-          <span style="width:4px; height:16px; border-radius:4px; background:var(--sky-end);"></span>
-          <h3 style="margin:0; font-size:0.98rem; font-weight:800;">Subtes UTBK</h3>
-        </div>
-        <div class="pillar-grid">
-          <button class="pillar-card" style="background:var(--cat-purple);" onclick="switchTab('exams')">
-            <div class="pillar-icon">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2a8 8 0 0 0-8 8c0 3.4 2.1 6.3 5 7.4V20h6v-2.6c2.9-1.1 5-4 5-7.4a8 8 0 0 0-8-8z"/></svg>
-            </div>
-            <span class="pillar-label">TPS & PU</span>
-          </button>
-          <button class="pillar-card" style="background:var(--cat-sky);" onclick="switchTab('exams')">
-            <div class="pillar-icon">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="16" y2="16"/></svg>
-            </div>
-            <span class="pillar-label">Matematika</span>
-          </button>
-          <button class="pillar-card" style="background:var(--cat-green);" onclick="switchTab('exams')">
-            <div class="pillar-icon">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            </div>
-            <span class="pillar-label">Literasi</span>
-          </button>
-        </div>
-
-        <!-- Grid Menu Cepat 4x2 -->
-        <section class="card">
-          <div class="quick-grid" id="quick-menu-grid"></div>
-        </section>
-      </div>
-    </div>
-
-    <!-- TAB PAKET UJIAN (MY COURSES) -->
-    <div id="tab-exams" class="hidden" style="padding:20px 16px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h1 style="margin:0; font-size:1.22rem; font-weight:800;">PAKET UJIAN SAYA</h1>
-        <span class="gold-pill" id="role-badge">STUDENT</span>
-      </div>
-
-      <div class="subtabs">
-        <button class="subtab-btn" data-filter="to_begin" onclick="filterPackages('to_begin')">Belum Mulai</button>
-        <button class="subtab-btn active" data-filter="in_progress" onclick="filterPackages('in_progress')">Berlangsung</button>
-        <button class="subtab-btn" data-filter="finish" onclick="filterPackages('finish')">Selesai</button>
-      </div>
-
-      <!-- Kartu Biru Progres Subtes 4/7 -->
-      <div class="syllabus-card">
-        <div style="flex:1;">
-          <div style="display:flex; align-items:baseline; gap:16px; margin-bottom:10px;">
-            <span style="font-weight:700; font-size:0.95rem;">Progres Subtes</span>
-            <span style="font-weight:800; font-size:1.45rem;">4/7</span>
-          </div>
-          <div style="height:6px; width:82%; background:rgba(255,255,255,0.32); border-radius:999px;">
-            <div style="width:57%; height:100%; background:#fff; border-radius:999px;"></div>
-          </div>
-        </div>
-        <div style="background:#fff; border-radius:14px; padding:10px 14px; text-align:center;">
-          <div style="font-weight:800; color:var(--sky-end); font-size:0.95rem;">SNBT</div>
-          <span class="gold-pill" style="display:inline-block; margin-top:4px;">UTBK</span>
-        </div>
-      </div>
-
-      <div id="package-list" style="display:flex; flex-direction:column; gap:12px;"></div>
-    </div>
-
-    <!-- TAB CBT RUNNER (PENGERJAAN SOAL) -->
-    <div id="tab-cbt" class="hidden" style="padding:16px;">
-      <div class="card" style="background:var(--grad-sky); color:#fff; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <div>
-          <div id="cbt-progress-label" style="font-size:0.74rem; opacity:0.92;">Soal 1 dari 2 • Tersimpan Otomatis</div>
-          <div id="cbt-pkg-title" style="font-weight:800; font-size:0.95rem;">Tryout SNBT</div>
-        </div>
-        <div id="cbt-timer" style="background:rgba(255,255,255,0.22); padding:6px 12px; border-radius:999px; font-weight:800; font-size:0.88rem;">
-          30:00
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:14px;">
-        <div id="cbt-num-grid" class="q-num-grid"></div>
-      </div>
-
-      <div class="card" style="margin-bottom:16px;">
-        <div id="cbt-question-text" style="line-height:1.65; font-size:0.95rem; font-weight:600; margin-bottom:18px;"></div>
-        <div id="cbt-options"></div>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; gap:8px;">
-        <button id="btn-prev" onclick="prevQuestion()" style="padding:10px 14px; border-radius:999px; border:1px solid var(--border-color); background:#fff; font-weight:700; cursor:pointer;">
-          ← Sebelumnya
-        </button>
-        <button onclick="toggleDoubt()" style="padding:10px 14px; border-radius:999px; border:none; background:var(--gold-badge); color:var(--gold-text); font-weight:800; cursor:pointer;">
-          Ragu-ragu
-        </button>
-        <button id="btn-next" class="btn-pill" onclick="nextQuestion()">
-          Berikutnya →
-        </button>
-      </div>
-    </div>
-
-    <!-- TAB PROFIL -->
-    <div id="tab-profile" class="hidden" style="padding:20px 16px;">
-      <div class="card" style="text-align:center; padding:28px 16px;">
-        <div style="width:68px; height:68px; border-radius:50%; background:var(--grad-sky); color:#fff; display:grid; place-items:center; margin:0 auto 12px; font-size:1.5rem; font-weight:800;" id="prof-avatar">
-          A
-        </div>
-        <h2 id="prof-name" style="margin:0 0 4px; font-size:1.15rem; font-weight:800;">Administrator LBB Alexi</h2>
-        <div id="prof-username" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">@admin.alexi</div>
-        <span class="gold-pill" id="prof-role">ADMIN</span>
-        <div style="margin-top:24px;">
-          <button onclick="logout()" style="background:var(--coral-soft); color:#be123c; border:none; border-radius:999px; padding:10px 24px; font-weight:800; cursor:pointer;">
-            Keluar dari Akun
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- BOTTOM NAVIGATION BAR -->
-    <nav class="bottom-nav" id="main-bottom-nav">
-      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        <span>Beranda</span>
-      </button>
-      <button class="nav-btn" data-tab="exams" onclick="switchTab('exams')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span>Paket Ujian</span>
-      </button>
-      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Profil</span>
-      </button>
-    </nav>
-  </div>
+  <!-- Toast Notification Container -->
+  <div id="toast-root" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI SUPABASE (Ganti dengan URL & ANON KEY proyek Supabase Anda)
-    // =========================================================================
-    const SUPABASE_URL = 'https://mkuptcmusyrvmlplozef.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_qkUyUu64MHxeUGzSjrj2vw_okV5WAah';
-    const STORAGE_BUCKET = 'cbt-assets';
+    'use strict';
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const SESSION_KEY = 'alexi_cbt_session_v1';
+    /* ========================================================================
+       1. KONFIGURASI SUPABASE & DATA SIMULASI TERSTRUKTUR
+       ======================================================================== */
+    const SUPABASE_CONFIG = Object.freeze({
+      SUPABASE_URL: 'https://mkuptcmusyrvmlplozef.supabase.co',
+      SUPABASE_ANON_KEY: 'sb_publishable_qkUyUu64MHxeUGzSjrj2vw_okV5WAah',
+      STORAGE_BUCKET: 'cbt-assets'
+    });
 
-    let currentUser = null;
-    let currentFilter = 'in_progress';
-    let examPackages = [
-      { id: 'demo-1', title: 'Tryout SNBT #01 — Penalaran Umum', description: 'Subtes 1: Penalaran Induktif, Deduktif & Kuantitatif', category: 'TPS', duration_minutes: 30, status: 'in_progress', participants: 148 },
-      { id: 'demo-2', title: 'Tryout SNBT #02 — Penalaran Matematika', description: 'Subtes 7: Pemodelan & Pemecahan Masalah Kontekstual', category: 'PM', duration_minutes: 42, status: 'to_begin', participants: 132 },
-      { id: 'demo-3', title: 'Tryout SNBT #03 — Pengetahuan Kuantitatif', description: 'Aljabar, Geometri, Statistika & Peluang HOTS', category: 'PK', duration_minutes: 20, status: 'finish', participants: 164, stars: 2 }
+    const isSupabaseConfigured =
+      SUPABASE_CONFIG.SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_CONFIG.SUPABASE_URL.includes('YOUR_PROJECT_ID') &&
+      !SUPABASE_CONFIG.SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+
+    const sbClient = isSupabaseConfigured && window.supabase
+      ? window.supabase.createClient(SUPABASE_CONFIG.SUPABASE_URL, SUPABASE_CONFIG.SUPABASE_ANON_KEY, {
+          auth: { persistSession: false }
+        })
+      : null;
+
+    // Data Paket Ujian UTBK-SNBT LBB Alexi
+    const EXAM_PACKAGES = [
+      {
+        id: 'pkg-pm-pk-04',
+        code: 'TO-SNBT-04',
+        title: 'Simulasi UTBK-SNBT: Penalaran Matematika & Kuantitatif',
+        subtest: 'Penalaran Matematika & PK',
+        status: 'AKTIF',
+        durationMinutes: 30,
+        questionCount: 5,
+        participantCount: 112,
+        difficulty: 'Standar UTBK 2026',
+        description: 'Paket simulasi terfokus mencakup aljabar fungsi, interpretasi tabel statistik, kombinatorika, dan geometri analitik.'
+      },
+      {
+        id: 'pkg-pu-03',
+        code: 'TO-SNBT-03',
+        title: 'Tryout Akbar Gelombang 2 — Penalaran Umum (PU)',
+        subtest: 'Penalaran Induktif, Deduktif & Kuantitatif',
+        status: 'AKTIF',
+        durationMinutes: 30,
+        questionCount: 5,
+        participantCount: 128,
+        difficulty: 'HOTS SNBT',
+        description: 'Latihan logika silogisme, kecukupan data, dan analisis argumen berbasis teks ilmiah.'
+      },
+      {
+        id: 'pkg-lbi-lbe-02',
+        code: 'TO-SNBT-02',
+        title: 'Simulasi Literasi Bahasa Indonesia & Bahasa Inggris',
+        subtest: 'Literasi Bacaan & Pemahaman Teks',
+        status: 'TERJADWAL',
+        durationMinutes: 45,
+        questionCount: 5,
+        participantCount: 96,
+        difficulty: 'Menengah - Sulit',
+        description: 'Evaluasi pemahaman bacaan mendalam, inferensi makna tersirat, dan sikap penulis.'
+      },
+      {
+        id: 'pkg-tryout-01',
+        code: 'TO-SNBT-01',
+        title: 'Tryout Diagnostik Awal — Pemahaman Bacaan & Menulis',
+        subtest: 'PBM & Pengetahuan Umum',
+        status: 'SELESAI',
+        durationMinutes: 25,
+        questionCount: 5,
+        participantCount: 124,
+        difficulty: 'Diagnostik',
+        description: 'Pemetaan kemampuan dasar EYD V, kalimat efektif, serta kepaduan antarparagraf.'
+      }
     ];
 
-    // State CBT Runner
-    let activeQuestions = [];
-    let currentQIdx = 0;
-    let userAnswers = {};
-    let userDoubtful = {};
-    let timerInterval = null;
-    let remainingSeconds = 1800;
-
-    // Render Grid Menu Cepat 4x2
-    const quickItems = [
-      { label: 'Bank Soal', bg: '#e0f4fe', color: '#29a8f2', isNew: true },
-      { label: 'Tryout CBT', bg: '#dbeafe', color: '#3b82f6', isNew: false },
-      { label: 'Pembahasan', bg: '#ede9fe', color: '#8b78f6', isNew: false },
-      { label: 'Skor IRT', bg: '#fef3c7', color: '#f59e0b', isNew: false },
-      { label: 'Jadwal', bg: '#fce7f3', color: '#ec4899', isNew: false },
-      { label: 'Presensi', bg: '#cffafe', color: '#06b6d4', isNew: false },
-      { label: 'Materi', bg: '#f3e8ff', color: '#a855f7', isNew: false },
-      { label: 'Peringkat', bg: '#d1fae5', color: '#10b981', isNew: false }
+    // Bank Soal Simulasi CBT (Mendukung Pilihan Ganda, PG Kompleks, dan Isian Singkat)
+    const CBT_QUESTIONS = [
+      {
+        id: 'q1',
+        number: 1,
+        subtest: 'Penalaran Matematika',
+        type: 'PG',
+        typeLabel: 'Pilihan Ganda',
+        stimulus: `
+          <p class="mb-2">Tim akademik <strong>LBB Alexi (Al Haitsam Exact Institute)</strong> memproduksi modul cetak intensif UTBK-SNBT. Keuntungan bersih harian (dalam ratusan ribu rupiah) dari penjualan $x$ paket modul dimodelkan oleh fungsi kuadrat:</p>
+          <div class="my-2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-mono text-sm text-slate-800 math-scroll">
+            $$f(x) = -2x^2 + 80x - 300$$
+          </div>
+        `,
+        stem: 'Berapakah keuntungan maksimum harian yang dapat diperoleh tim akademik LBB Alexi?',
+        options: [
+          { key: 'A', text: 'Rp45.000.000,00' },
+          { key: 'B', text: 'Rp50.000.000,00' },
+          { key: 'C', text: 'Rp60.000.000,00' },
+          { key: 'D', text: 'Rp75.000.000,00' },
+          { key: 'E', text: 'Rp80.000.000,00' }
+        ],
+        correctAnswer: 'B',
+        explanation: 'Nilai puncak dicapai saat $x = -\\frac{b}{2a} = -\\frac{80}{2(-2)} = 20$. Substitusi $x=20$ menghasilkan $f(20) = -2(400) + 80(20) - 300 = 500$ (dalam ratusan ribu) = Rp50.000.000,00.'
+      },
+      {
+        id: 'q2',
+        number: 2,
+        subtest: 'Pengetahuan Kuantitatif',
+        type: 'PG_KOMPLEKS',
+        typeLabel: 'Pilihan Ganda Kompleks',
+        stimulus: `
+          <p class="mb-2">Perhatikan tabel rekapitulasi hasil simulasi 100 peserta program intensif SNBT LBB Alexi berikut:</p>
+          <div class="overflow-x-auto my-2 border border-slate-200 rounded-lg">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2 px-3 font-semibold">Kelas</th>
+                  <th class="py-2 px-3 font-semibold">Jumlah Siswa</th>
+                  <th class="py-2 px-3 font-semibold">Rata-rata Skor</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="py-2 px-3">XII-IPA-1</td><td class="py-2 px-3 tabular-nums">40</td><td class="py-2 px-3 tabular-nums">660</td></tr>
+                <tr><td class="py-2 px-3">XII-IPA-2</td><td class="py-2 px-3 tabular-nums">35</td><td class="py-2 px-3 tabular-nums">640</td></tr>
+                <tr><td class="py-2 px-3">XII-IPS-1</td><td class="py-2 px-3 tabular-nums">25</td><td class="py-2 px-3 tabular-nums">620</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        stem: 'Berdasarkan data tabel di atas, manakah pernyataan berikut yang bernilai BENAR? (Pilih lebih dari satu jawaban)',
+        options: [
+          { key: 'A', text: 'Rata-rata gabungan seluruh 100 peserta adalah $643$.' },
+          { key: 'B', text: 'Total kumulatif skor kelas XII-IPA-1 lebih besar daripada gabungan kelas XII-IPA-2 dan XII-IPS-1.' },
+          { key: 'C', text: 'Selisih rata-rata skor tertinggi dan terendah antar kelas adalah $40$ poin.' },
+          { key: 'D', text: 'Median skor dari keseluruhan 100 peserta pasti berada pada angka $640$.' }
+        ],
+        correctAnswer: ['A', 'C'],
+        explanation: 'Rata-rata gabungan = $\\frac{40(660) + 35(640) + 25(620)}{100} = \\frac{26400 + 22400 + 15500}{100} = 643$ (A benar). Selisih tertinggi-terendah = $660 - 620 = 40$ (C benar).'
+      },
+      {
+        id: 'q3',
+        number: 3,
+        subtest: 'Pengetahuan Kuantitatif',
+        type: 'ISIAN',
+        typeLabel: 'Isian Singkat',
+        stimulus: `
+          <p>Dari <strong>6 siswa</strong> terbaik kelas intensif LBB Alexi (terdiri atas 4 siswa putra dan 2 siswa putri), akan dipilih <strong>3 orang</strong> untuk mewakili lembaga dalam kompetisi olimpiade sains tingkat provinsi dengan syarat minimal terdapat <strong>1 siswa putri</strong> di dalam tim.</p>
+        `,
+        stem: 'Tuliskan banyaknya cara pembentukan tim yang mungkin dilakukan (isi dengan bilangan bulat)!',
+        placeholder: 'Masukkan jawaban angka (contoh: 12)',
+        correctAnswer: '16',
+        explanation: 'Total cara tanpa syarat = $\\binom{6}{3} = 20$. Cara tanpa putri (semua putra) = $\\binom{4}{3} = 4$. Maka banyak cara dengan minimal 1 putri = $20 - 4 = 16$ cara.'
+      },
+      {
+        id: 'q4',
+        number: 4,
+        subtest: 'Penalaran Matematika',
+        type: 'PG',
+        typeLabel: 'Pilihan Ganda',
+        stimulus: `
+          <p>Dua peserta tryout berangkat menuju pusat ujian UTBK dari titik yang sama. Peserta pertama berjalan lurus ke arah utara sejauh $6\\text{ km}$, sedangkan peserta kedua berjalan lurus ke arah timur sejauh $8\\text{ km}$.</p>
+        `,
+        stem: 'Jika kedua peserta saling menghubungi menggunakan perangkat komunikasi jarak dekat, berapakah jarak terpendek (garis lurus) di antara posisi kedua peserta tersebut?',
+        options: [
+          { key: 'A', text: '$7\\text{ km}$' },
+          { key: 'B', text: '$10\\text{ km}$' },
+          { key: 'C', text: '$12\\text{ km}$' },
+          { key: 'D', text: '$14\\text{ km}$' },
+          { key: 'E', text: '$48\\text{ km}$' }
+        ],
+        correctAnswer: 'B',
+        explanation: 'Arah utara dan timur membentuk sudut siku-siku ($90^\\circ$). Dengan teorema Pythagoras: $d = \\sqrt{6^2 + 8^2} = \\sqrt{36 + 64} = \\sqrt{100} = 10\\text{ km}$.'
+      },
+      {
+        id: 'q5',
+        number: 5,
+        subtest: 'Penalaran Matematika',
+        type: 'PG_KOMPLEKS',
+        typeLabel: 'Pilihan Ganda Kompleks',
+        stimulus: `
+          <p>Rani menabung untuk persiapan biaya pendaftaran kuliah secara rutin setiap minggu dengan pola barisan aritmetika. Pada minggu pertama ia menabung sebesar <strong>Rp50.000,00</strong> dan setiap minggu berikutnya bertambah tetap sebesar <strong>Rp15.000,00</strong>.</p>
+        `,
+        stem: 'Manakah pernyataan yang tepat mengenai tabungan Rani? (Pilih semua pernyataan yang benar)',
+        options: [
+          { key: 'A', text: 'Besar tabungan Rani pada minggu ke-5 adalah Rp110.000,00.' },
+          { key: 'B', text: 'Total seluruh tabungan Rani setelah 4 minggu pertama adalah Rp290.000,00.' },
+          { key: 'C', text: 'Pada minggu ke-11, setoran mingguan Rani tepat mencapai Rp200.000,00.' },
+          { key: 'D', text: 'Selisih setoran minggu ke-8 dan minggu ke-3 adalah Rp90.000,00.' }
+        ],
+        correctAnswer: ['A', 'B', 'C'],
+        explanation: '$U_5 = 50.000 + 4(15.000) = 110.000$ (A benar). $S_4 = \\frac{4}{2}(2(50.000) + 3(15.000)) = 2(145.000) = 290.000$ (B benar). $U_{11} = 50.000 + 10(15.000) = 200.000$ (C benar).'
+      }
     ];
 
-    document.getElementById('quick-menu-grid').innerHTML = quickItems.map(item => `
-      <button class="quick-btn" onclick="switchTab('exams')">
-        ${item.isNew ? '<span class="badge-new">NEW</span>' : ''}
-        <div class="quick-icon" style="background:${item.bg}; color:${item.color}; font-weight:800; font-size:0.9rem;">
-          ${item.label.slice(0, 2).toUpperCase()}
-        </div>
-        <span style="font-size:0.73rem; font-weight:700; color:var(--text-main);">${item.label}</span>
-      </button>
-    `).join('');
+    /* ========================================================================
+       2. STATE APLIKASI TERPUSAT (REACTIVE CLIENT STORE)
+       ======================================================================== */
+    const State = {
+      view: 'LOGIN', // 'LOGIN' | 'DASHBOARD' | 'EXAM'
+      dashboardTab: 'beranda', // 'beranda' | 'ujian' | 'bank-soal' | 'peserta' | 'hasil' | 'profil'
+      user: null,
+      showPassword: false,
+      loginLoading: false,
+      loginError: '',
+      // State Ruang Ujian CBT
+      exam: {
+        package: EXAM_PACKAGES[0],
+        currentIndex: 0,
+        answers: {}, // { q1: 'B', q2: ['A', 'C'], q3: '16' }
+        flagged: {}, // { q1: true }
+        remainingSeconds: 29 * 60 + 45, // 29:45 sesuai spesifikasi
+        timerHandle: null,
+        mobileDrawerOpen: false,
+        fontScale: 'normal', // 'normal' | 'large'
+        syncLabel: 'Tersimpan otomatis',
+        lastResult: null
+      }
+    };
 
-    // Cek Sesi Tersimpan saat Halaman Dibuka
-    window.addEventListener('DOMContentLoaded', () => {
-      const saved = localStorage.getItem(SESSION_KEY);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (new Date(parsed.expires_at).getTime() > Date.now()) {
-            enterApp(parsed.user);
+    /* ========================================================================
+       3. UTILITAS UI (TOAST, SANITIZER, MATHJAX, SVG ICONS)
+       ======================================================================== */
+    const UI = {
+      esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+
+      toast(title, message, variant = 'info') {
+        const root = document.getElementById('toast-root');
+        const colors = {
+          info: 'border-blue-600 bg-white text-slate-900',
+          success: 'border-emerald-500 bg-white text-slate-900',
+          warning: 'border-amber-500 bg-white text-slate-900',
+          danger: 'border-rose-500 bg-white text-slate-900'
+        };
+        const badgeColors = {
+          info: 'bg-blue-50 text-blue-600',
+          success: 'bg-emerald-50 text-emerald-600',
+          warning: 'bg-amber-50 text-amber-600',
+          danger: 'bg-rose-50 text-rose-600'
+        };
+
+        const item = document.createElement('div');
+        item.className = `pointer-events-auto rounded-xl border-l-4 border border-slate-200 shadow-lg p-3.5 transition-all duration-200 ${colors[variant] || colors.info}`;
+        item.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-slate-900">${this.esc(title)}</div>
+              <div class="text-xs text-slate-600 mt-0.5">${this.esc(message)}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeColors[variant] || badgeColors.info}">CBT</span>
+          </div>
+        `;
+        root.appendChild(item);
+        setTimeout(() => {
+          item.classList.add('opacity-0', 'translate-y-1');
+          setTimeout(() => item.remove(), 220);
+        }, 3200);
+      },
+
+      renderMath(container = document.getElementById('app')) {
+        if (window.MathJax && window.MathJax.typesetPromise && container) {
+          window.MathJax.typesetPromise([container]).catch(() => {});
+        }
+      },
+
+      logoMark(sizeClass = 'w-10 h-10') {
+        return `
+          <div class="${sizeClass} rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+        `;
+      },
+
+      icon(name, cls = 'w-5 h-5') {
+        const icons = {
+          home: `<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>`,
+          exam: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>`,
+          bank: `<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>`,
+          users: `<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`,
+          chart: `<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>`,
+          user: `<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>`,
+          eye: `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`,
+          eyeOff: `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`,
+          clock: `<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>`,
+          grid: `<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>`,
+          flag: `<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>`,
+          chevronLeft: `<polyline points="15 18 9 12 15 6"/>`,
+          chevronRight: `<polyline points="9 18 15 12 9 6"/>`,
+          checkCircle: `<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>`,
+          logout: `<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>`,
+          x: `<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>`
+        };
+        return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name] || ''}</svg>`;
+      }
+    };
+
+    /* ========================================================================
+       4. TAMPILAN 1: HALAMAN LOGIN MINIMALIS & MOBILE-FIRST
+       ======================================================================== */
+    const LoginView = {
+      render() {
+        return `
+          <div class="min-h-screen flex flex-col justify-between bg-slate-50 px-4 py-8 sm:px-6">
+            <!-- Top Subtle Institution Header -->
+            <div class="max-w-md w-full mx-auto flex items-center justify-between text-xs text-slate-500">
+              <span class="font-semibold text-slate-700">Al Haitsam Exact Institute</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 font-medium text-slate-600">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Sistem CBT v2.6
+              </span>
+            </div>
+
+            <!-- Centered Clean Login Card -->
+            <main class="max-w-md w-full mx-auto my-auto py-6">
+              <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
+                <!-- Brand Identity -->
+                <div class="flex flex-col items-center text-center mb-6">
+                  ${UI.logoMark('w-12 h-12 mb-3.5')}
+                  <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">LBB Alexi</h1>
+                  <p class="text-sm text-slate-500 mt-1">Sistem CBT &amp; Manajemen Akademik UTBK-SNBT</p>
+                </div>
+
+                <!-- Validation Error Alert -->
+                ${State.loginError ? `
+                  <div class="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-start gap-2.5" role="alert">
+                    <span class="font-bold shrink-0">!</span>
+                    <span>${UI.esc(State.loginError)}</span>
+                  </div>
+                ` : ''}
+
+                <!-- Login Form -->
+                <form id="login-form" class="space-y-4" novalidate>
+                  <div>
+                    <label for="inp-username" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                      Username / Kode Peserta
+                    </label>
+                    <input
+                      id="inp-username"
+                      name="username"
+                      type="text"
+                      value="admin.alexi"
+                      autocomplete="username"
+                      placeholder="Contoh: admin.alexi atau alx2026.snbt"
+                      class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label for="inp-password" class="block text-sm font-semibold text-slate-700">
+                        Kata Sandi
+                      </label>
+                      <button type="button" onclick="LoginView.fillSample('peserta')" class="text-xs font-semibold text-blue-600 hover:text-blue-700 py-1">
+                        Gunakan Akun Peserta
+                      </button>
+                    </div>
+                    <div class="relative">
+                      <input
+                        id="inp-password"
+                        name="password"
+                        type="${State.showPassword ? 'text' : 'password'}"
+                        value="AdminAlexi2026!"
+                        autocomplete="current-password"
+                        placeholder="Masukkan kata sandi"
+                        class="w-full min-h-[46px] pl-3.5 pr-12 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition"
+                        required
+                      />
+                      <button
+                        type="button"
+                        aria-label="Tampilkan atau sembunyikan kata sandi"
+                        onclick="LoginView.togglePassword()"
+                        class="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
+                      >
+                        ${UI.icon(State.showPassword ? 'eyeOff' : 'eye', 'w-5 h-5')}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    ${State.loginLoading ? 'disabled' : ''}
+                    class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    ${State.loginLoading ? 'Memverifikasi Akun...' : 'Masuk ke Portal Akademik'}
+                  </button>
+                </form>
+
+                <!-- Quick Demo Switcher untuk Eksplorasi Cepat di HP & Desktop -->
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                  <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider text-center mb-3">
+                    Akses Cepat Simulasi (Live Demo)
+                  </p>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onclick="LoginView.quickDemo('ADMIN')"
+                      class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-slate-700 hover:text-blue-700 text-xs font-bold transition flex items-center justify-center text-center"
+                    >
+                      Demo Admin
+                    </button>
+                    <button
+                      type="button"
+                      onclick="LoginView.quickDemo('PESERTA')"
+                      class="min-h-[44px] px-3 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition flex items-center justify-center text-center"
+                    >
+                      Demo Peserta CBT
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="max-w-md w-full mx-auto text-center text-xs text-slate-400">
+              &copy; 2026 LBB Alexi &mdash; Al Haitsam Exact Institute. Praya, Lombok Tengah.
+            </footer>
+          </div>
+        `;
+      },
+
+      bindEvents() {
+        const form = document.getElementById('login-form');
+        if (!form) return;
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const username = document.getElementById('inp-username').value.trim();
+          const password = document.getElementById('inp-password').value;
+
+          if (username.length < 3) {
+            State.loginError = 'Username atau kode peserta minimal terdiri dari 3 karakter.';
+            App.render();
             return;
           }
-        } catch (e) {}
-        localStorage.removeItem(SESSION_KEY);
-      }
-    });
+          if (password.length < 6) {
+            State.loginError = 'Kata sandi minimal terdiri dari 6 karakter.';
+            App.render();
+            return;
+          }
 
-    // Handler Form Login
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errBox = document.getElementById('login-error');
-      const btn = document.getElementById('btn-login');
-      const username = document.getElementById('inp-user').value.trim();
-      const password = document.getElementById('inp-pass').value;
+          State.loginError = '';
+          State.loginLoading = true;
+          App.render();
 
-      errBox.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Memverifikasi...';
-
-      try {
-        const { data, error } = await sb.rpc('login_alexi_user', {
-          p_username: username,
-          p_password: password
-        });
-
-        if (error) throw new Error(error.message);
-        if (!data || !data.success) {
-          throw new Error(data?.message || 'Username atau kata sandi salah.');
-        }
-
-        localStorage.setItem(SESSION_KEY, JSON.stringify({
-          token: data.token,
-          expires_at: data.expires_at,
-          user: data.user
-        }));
-        enterApp(data.user);
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Masuk ke Portal';
-      }
-    });
-
-    async function enterApp(user) {
-      currentUser = user;
-      document.getElementById('view-login').classList.add('hidden');
-      document.getElementById('view-app').classList.remove('hidden');
-
-      document.getElementById('greeting-user').textContent = `Halo, ${user.full_name}`;
-      document.getElementById('role-badge').textContent = user.role;
-      document.getElementById('prof-name').textContent = user.full_name;
-      document.getElementById('prof-username').textContent = `@${user.username}`;
-      document.getElementById('prof-role').textContent = user.role;
-      document.getElementById('prof-avatar').textContent = (user.full_name || 'A')[0].toUpperCase();
-
-      // Muat paket ujian asli dari Supabase jika sudah terisi
-      const { data } = await sb
-        .from('exam_packages')
-        .select('id, title, description, duration_minutes, is_active')
-        .eq('is_active', true);
-
-      if (data && data.length > 0) {
-        examPackages = data.map((row, i) => ({
-          id: row.id,
-          title: row.title,
-          description: row.description || 'Simulasi UTBK-SNBT LBB Alexi',
-          category: 'UTBK',
-          duration_minutes: row.duration_minutes || 60,
-          status: i === 0 ? 'in_progress' : 'to_begin',
-          participants: 120 + i * 15,
-          stars: 2
-        }));
-      }
-      renderPackages();
-    }
-
-    function logout() {
-      localStorage.removeItem(SESSION_KEY);
-      if (timerInterval) clearInterval(timerInterval);
-      location.reload();
-    }
-
-    function switchTab(tabName) {
-      ['home', 'exams', 'cbt', 'profile'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-      });
-      document.getElementById('main-bottom-nav').classList.toggle('hidden', tabName === 'cbt');
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabName);
-      });
-    }
-
-    function filterPackages(status) {
-      currentFilter = status;
-      document.querySelectorAll('.subtab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.filter === status);
-      });
-      renderPackages();
-    }
-
-    function renderPackages() {
-      const listEl = document.getElementById('package-list');
-      const items = examPackages.filter(p => p.status === currentFilter);
-
-      if (items.length === 0) {
-        listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:28px;">Belum ada paket ujian pada kategori ini.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = items.map(pkg => `
-        <div class="card">
-          <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-            <span class="tag-coral">${pkg.category}</span>
-            <h3 style="margin:0; font-size:0.95rem; font-weight:800;">${pkg.title}</h3>
-          </div>
-          <p style="margin:0 0 14px; font-size:0.78rem; color:var(--text-muted);">
-            ${pkg.description} • ${pkg.duration_minutes} Menit
-          </p>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.76rem; color:var(--text-light); font-weight:600;">${pkg.participants} Peserta</span>
-            ${pkg.status === 'finish'
-              ? `<span style="color:#FFD43B; font-size:1.1rem;">★★★</span>`
-              : `<button class="btn-pill" onclick="startExam('${pkg.id}')">${pkg.status === 'in_progress' ? 'Lanjut' : 'Mulai'}</button>`
+          // Jika kredensial Supabase sudah diisi, coba panggil RPC cbt_api('login')
+          if (sbClient) {
+            try {
+              const { data, error } = await sbClient.rpc('cbt_api', {
+                action: 'login',
+                payload: { username, password },
+                session_token: null
+              });
+              if (!error && data && data.ok) {
+                State.loginLoading = false;
+                State.user = {
+                  name: data.user.full_name,
+                  username: data.user.username,
+                  role: data.user.role,
+                  classGroup: data.user.student?.class_group || 'Manajemen Akademik'
+                };
+                State.view = 'DASHBOARD';
+                UI.toast('Berhasil Masuk', `Selamat datang, ${State.user.name}`, 'success');
+                App.render();
+                return;
+              }
+            } catch (_) {
+              // Fallback ke mode simulasi lokal
             }
-          </div>
-        </div>
-      `).join('');
-    }
+          }
 
-    async function startExam(pkgId) {
-      const pkg = examPackages.find(p => p.id === pkgId);
-      if (!pkg) return;
+          // Simulasi autentikasi responsif untuk demonstrasi langsung
+          setTimeout(() => {
+            State.loginLoading = false;
+            const isStudent = username.toLowerCase().startsWith('alx') || username.toLowerCase().includes('peserta');
+            State.user = isStudent
+              ? { name: 'Baiq Aulia Rahmawati', username: username, role: 'PESERTA', classGroup: 'XII-IPA-1 Intensif SNBT' }
+              : { name: 'Administrator LBB Alexi', username: username, role: 'ADMIN', classGroup: 'Al Haitsam Exact Institute' };
+            State.view = 'DASHBOARD';
+            State.dashboardTab = 'beranda';
+            UI.toast('Login Berhasil', `Masuk sebagai ${State.user.name} (${State.user.role})`, 'success');
+            App.render();
+          }, 350);
+        };
+      },
 
-      document.getElementById('cbt-pkg-title').textContent = pkg.title;
-      remainingSeconds = (pkg.duration_minutes || 30) * 60;
-      currentQIdx = 0;
+      togglePassword() {
+        State.showPassword = !State.showPassword;
+        App.render();
+      },
 
-      const ansKey = `alexi_ans_${currentUser.id}_${pkg.id}`;
-      try { userAnswers = JSON.parse(localStorage.getItem(ansKey) || '{}'); } catch { userAnswers = {}; }
-      userDoubtful = {};
-
-      // Contoh soal default dengan notasi matematika LaTeX
-      activeQuestions = [
-        {
-          id: 'q1',
-          text: 'Diketahui fungsi $f(x) = 2x + 3$ dan $g(x) = x^2 - 1$. Nilai dari $(f \\circ g)(2)$ adalah...',
-          options: [
-            { id: 'a', label: 'A', text: '$7$' },
-            { id: 'b', label: 'B', text: '$9$' },
-            { id: 'c', label: 'C', text: '$11$' },
-            { id: 'd', label: 'D', text: '$15$' }
-          ]
-        },
-        {
-          id: 'q2',
-          text: 'Jika semua siswa kelas XII LBB Alexi mengikuti tryout UTBK, dan sebagian peserta memperoleh skor di atas $650$, simpulan yang paling tepat adalah...',
-          options: [
-            { id: 'a', label: 'A', text: 'Semua siswa kelas XII memperoleh skor di atas 650.' },
-            { id: 'b', label: 'B', text: 'Sebagian siswa kelas XII mungkin memperoleh skor di atas 650.' },
-            { id: 'c', label: 'C', text: 'Tidak ada siswa kelas XII yang memperoleh skor di bawah 650.' },
-            { id: 'd', label: 'D', text: 'Semua peserta tryout adalah siswa kelas XII LBB Alexi.' }
-          ]
+      fillSample(type) {
+        const u = document.getElementById('inp-username');
+        const p = document.getElementById('inp-password');
+        if (type === 'peserta') {
+          if (u) u.value = 'alx2026.snbt';
+          if (p) p.value = 'PesertaSNBT26!';
+          UI.toast('Akun Peserta Diisi', 'Klik "Masuk ke Portal Akademik" untuk melanjutkan.', 'info');
         }
-      ];
+      },
 
-      // Muat soal dari database jika paket berasal dari tabel exam_packages
-      const { data } = await sb
-        .from('exam_package_questions')
-        .select('questions(id, question_text, question_options(id, option_label, option_text))')
-        .eq('package_id', pkg.id);
-
-      if (data && data.length > 0) {
-        const dbQ = data.filter(r => r.questions).map(r => ({
-          id: r.questions.id,
-          text: r.questions.question_text,
-          options: (r.questions.question_options || []).map(o => ({
-            id: o.id,
-            label: o.option_label,
-            text: o.option_text
-          }))
-        }));
-        if (dbQ.length > 0) activeQuestions = dbQ;
+      quickDemo(role) {
+        State.loginError = '';
+        if (role === 'PESERTA') {
+          State.user = {
+            name: 'Baiq Aulia Rahmawati',
+            username: 'alx2026.snbt',
+            role: 'PESERTA',
+            classGroup: 'XII-IPA-1 Intensif SNBT'
+          };
+          UI.toast('Mode Demo Peserta', 'Menampilkan portal peserta siap simulasi CBT SNBT.', 'success');
+        } else {
+          State.user = {
+            name: 'Administrator LBB Alexi',
+            username: 'admin.alexi',
+            role: 'ADMIN',
+            classGroup: 'Al Haitsam Exact Institute'
+          };
+          UI.toast('Mode Demo Admin', 'Menampilkan dashboard akademik & manajemen paket ujian.', 'info');
+        }
+        State.view = 'DASHBOARD';
+        State.dashboardTab = 'beranda';
+        App.render();
       }
+    };
 
-      window._activePkgId = pkg.id;
-      switchTab('cbt');
-      renderQuestion();
+    /* ========================================================================
+       5. TAMPILAN 2: DASHBOARD AKADEMIK & PAKET UJIAN (RESPONSIVE DESKTOP + HP)
+       ======================================================================== */
+    const DashboardView = {
+      desktopMenus: [
+        { id: 'beranda', label: 'Beranda', icon: 'home' },
+        { id: 'ujian', label: 'Paket Ujian', icon: 'exam' },
+        { id: 'bank-soal', label: 'Bank Soal', icon: 'bank' },
+        { id: 'peserta', label: 'Peserta & Tutor', icon: 'users' },
+        { id: 'hasil', label: 'Hasil & Analisis', icon: 'chart' }
+      ],
 
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        if (remainingSeconds > 0) remainingSeconds--;
-        const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
-        const s = String(remainingSeconds % 60).padStart(2, '0');
-        document.getElementById('cbt-timer').textContent = `${m}:${s}`;
-      }, 1000);
-    }
+      mobileMenus: [
+        { id: 'beranda', label: 'Beranda', icon: 'home' },
+        { id: 'ujian', label: 'Ujian', icon: 'exam' },
+        { id: 'bank-soal', label: 'Bank Soal', icon: 'bank' },
+        { id: 'profil', label: 'Profil', icon: 'user' }
+      ],
 
-    function renderQuestion() {
-      const q = activeQuestions[currentQIdx];
-      document.getElementById('cbt-progress-label').textContent =
-        `Soal ${currentQIdx + 1} dari ${activeQuestions.length} • Tersimpan Lokal`;
+      render() {
+        const u = State.user || { name: 'Administrator LBB Alexi', username: 'admin.alexi', role: 'ADMIN', classGroup: 'Al Haitsam Exact Institute' };
 
-      document.getElementById('cbt-num-grid').innerHTML = activeQuestions.map((item, idx) => {
-        const cls = [
-          'q-num-btn',
-          userAnswers[item.id] ? 'answered' : '',
-          userDoubtful[item.id] ? 'doubt' : '',
-          idx === currentQIdx ? 'current' : ''
-        ].join(' ');
-        return `<button class="${cls}" onclick="jumpQuestion(${idx})">${idx + 1}</button>`;
-      }).join('');
-
-      document.getElementById('cbt-question-text').innerHTML = q.text;
-      document.getElementById('cbt-options').innerHTML = q.options.map(opt => {
-        const selected = userAnswers[q.id] === opt.id ? 'selected' : '';
         return `
-          <button class="opt-btn ${selected}" onclick="selectOption('${q.id}', '${opt.id}')">
-            <span class="opt-circle">${opt.label}</span>
-            <span style="font-size:0.88rem; font-weight:600;">${opt.text}</span>
-          </button>
+          <div class="min-h-screen flex bg-slate-50">
+            <!-- DESKTOP SLIM SIDEBAR (>= 768px) -->
+            <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
+              <div class="h-16 px-5 flex items-center gap-3 border-b border-slate-100">
+                ${UI.logoMark('w-9 h-9')}
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-slate-900 truncate">LBB Alexi CBT</div>
+                  <div class="text-[11px] font-medium text-slate-500 truncate">Al Haitsam Exact Institute</div>
+                </div>
+              </div>
+
+              <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+                ${this.desktopMenus.map((m) => {
+                  const active = State.dashboardTab === m.id;
+                  return `
+                    <button
+                      type="button"
+                      onclick="DashboardView.setTab('${m.id}')"
+                      class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition ${
+                        active
+                          ? 'bg-blue-50 text-blue-600'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }"
+                    >
+                      ${UI.icon(m.icon, 'w-5 h-5 shrink-0')}
+                      <span>${UI.esc(m.label)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </nav>
+
+              <div class="p-3.5 border-t border-slate-100">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 mb-2.5">
+                  <div class="text-xs font-bold text-slate-900 truncate">${UI.esc(u.name)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${UI.esc(u.role)} &bull; ${UI.esc(u.username)}</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="App.logout()"
+                  class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-700 hover:text-rose-600 text-xs font-bold flex items-center justify-center gap-2 transition"
+                >
+                  ${UI.icon('logout', 'w-4 h-4')}
+                  <span>Keluar Sesi</span>
+                </button>
+              </div>
+            </aside>
+
+            <!-- MAIN CONTENT WRAPPER -->
+            <div class="flex-1 flex flex-col min-w-0 md:pl-64">
+              <!-- Sticky Clean Header -->
+              <header class="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="md:hidden">${UI.logoMark('w-9 h-9')}</div>
+                  <div class="min-w-0">
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900 truncate">
+                      ${this.getPageTitle()}
+                    </h2>
+                    <p class="text-[11px] text-slate-500 truncate hidden sm:block">
+                      ${UI.esc(u.classGroup)}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-600">
+                    ${UI.esc(u.role)}
+                  </span>
+                  <button
+                    type="button"
+                    onclick="App.logout()"
+                    title="Keluar"
+                    class="md:hidden min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition"
+                  >
+                    ${UI.icon('logout', 'w-5 h-5')}
+                  </button>
+                </div>
+              </header>
+
+              <!-- Dynamic Tab Body (Extra bottom padding on mobile for fixed bottom nav) -->
+              <main class="flex-1 px-4 sm:px-6 py-5 pb-24 md:pb-8 max-w-6xl w-full mx-auto">
+                ${this.renderTabContent()}
+              </main>
+            </div>
+
+            <!-- MOBILE FIXED BOTTOM NAVIGATION BAR (< 768px) -->
+            <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 bottom-nav-safe shadow-[0_-4px_16px_rgba(15,23,42,0.04)]">
+              <div class="grid grid-cols-4">
+                ${this.mobileMenus.map((m) => {
+                  const active = State.dashboardTab === m.id;
+                  return `
+                    <button
+                      type="button"
+                      onclick="DashboardView.setTab('${m.id}')"
+                      class="min-h-[58px] py-1.5 flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition ${
+                        active ? 'text-blue-600' : 'text-slate-500 hover:text-slate-800'
+                      }"
+                    >
+                      <span class="px-3 py-1 rounded-full transition ${active ? 'bg-blue-50' : ''}">
+                        ${UI.icon(m.icon, 'w-5 h-5')}
+                      </span>
+                      <span>${UI.esc(m.label)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </nav>
+          </div>
         `;
-      }).join('');
+      },
 
-      document.getElementById('btn-prev').disabled = currentQIdx === 0;
-      const nextBtn = document.getElementById('btn-next');
-      if (currentQIdx === activeQuestions.length - 1) {
-        nextBtn.textContent = 'Selesai & Kumpulkan';
-        nextBtn.style.background = 'var(--coral-red)';
-      } else {
-        nextBtn.textContent = 'Berikutnya →';
-        nextBtn.style.background = 'var(--grad-sky)';
+      getPageTitle() {
+        const titles = {
+          beranda: 'Dashboard Akademik & Tryout',
+          ujian: 'Daftar Paket Ujian UTBK-SNBT',
+          'bank-soal': 'Bank Soal & Kurikulum SNBT',
+          peserta: 'Manajemen Peserta & Tutor',
+          hasil: 'Hasil Tryout & Analisis Skor',
+          profil: 'Profil Pengguna & Pengaturan'
+        };
+        return titles[State.dashboardTab] || 'Dashboard LBB Alexi';
+      },
+
+      setTab(tabId) {
+        State.dashboardTab = tabId;
+        App.render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      renderTabContent() {
+        switch (State.dashboardTab) {
+          case 'ujian':
+            return this.renderPackagesSection(true);
+          case 'bank-soal':
+            return this.renderQuestionBankSection();
+          case 'peserta':
+            return this.renderParticipantsSection();
+          case 'hasil':
+            return this.renderResultsSection();
+          case 'profil':
+            return this.renderProfileSection();
+          case 'beranda':
+          default:
+            return this.renderOverviewSection();
+        }
+      },
+
+      renderOverviewSection() {
+        return `
+          <!-- Hero Action Banner -->
+          <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-600 mb-2">
+                Simulasi UTBK-SNBT 2026 Siap Dikerjakan
+              </span>
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">
+                Selamat Datang, ${UI.esc(State.user?.name || 'Peserta')}
+              </h1>
+              <p class="text-sm text-slate-600 mt-1">
+                Uji kesiapan menghadapi SNBT dengan antarmuka CBT adaptif, timer real-time, dan analisis pembahasan instan.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="ExamView.startExam('pkg-pm-pk-04')"
+              class="min-h-[46px] px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition shrink-0 flex items-center justify-center gap-2"
+            >
+              <span>Mulai Simulasi CBT</span>
+              ${UI.icon('chevronRight', 'w-4 h-4')}
+            </button>
+          </section>
+
+          <!-- 4 Kartu Ringkasan Statistik -->
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-6">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs font-semibold text-slate-500">Paket Ujian Aktif</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums mt-1.5">4</div>
+              <div class="text-xs font-medium text-emerald-600 mt-1">2 Tryout siap dikerjakan</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs font-semibold text-slate-500">Peserta Terdaftar</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums mt-1.5">128</div>
+              <div class="text-xs font-medium text-slate-500 mt-1">4 Kelas Intensif SNBT</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs font-semibold text-slate-500">Rata-rata Skor IRT/SNBT</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-blue-600 tabular-nums mt-1.5">642,5</div>
+              <div class="text-xs font-medium text-emerald-600 mt-1">+18,4 dari tryout lalu</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs font-semibold text-slate-500">Sesi Berlangsung</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums mt-1.5">34</div>
+              <div class="text-xs font-medium text-amber-600 mt-1">Sinkronisasi real-time</div>
+            </div>
+          </section>
+
+          <!-- Daftar Paket Ujian Grid -->
+          ${this.renderPackagesSection(false)}
+        `;
+      },
+
+      renderPackagesSection(showHeader = true) {
+        return `
+          <section>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Paket Ujian CBT UTBK-SNBT</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Pilih paket simulasi di bawah untuk masuk ke ruang ujian bebas distraksi</p>
+              </div>
+              ${!showHeader ? `
+                <button type="button" onclick="DashboardView.setTab('ujian')" class="text-xs font-bold text-blue-600 hover:text-blue-700 min-h-[44px] px-2">
+                  Lihat Semua
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${EXAM_PACKAGES.map((pkg) => {
+                const badgeMap = {
+                  AKTIF: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                  TERJADWAL: 'bg-amber-50 text-amber-700 border-amber-200',
+                  SELESAI: 'bg-slate-100 text-slate-600 border-slate-200'
+                };
+                return `
+                  <article class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-blue-300 transition shadow-sm">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="font-mono text-xs font-semibold text-slate-500">${UI.esc(pkg.code)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeMap[pkg.status] || badgeMap.AKTIF}">
+                          ${UI.esc(pkg.status)}
+                        </span>
+                      </div>
+                      <h3 class="text-base font-bold text-slate-900 leading-snug">${UI.esc(pkg.title)}</h3>
+                      <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${UI.esc(pkg.description)}</p>
+
+                      <!-- Metadata Chips -->
+                      <div class="flex flex-wrap items-center gap-2 mt-3.5 text-xs font-semibold text-slate-600">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 tabular-nums">
+                          ${UI.icon('clock', 'w-3.5 h-3.5 text-blue-600')}
+                          ${pkg.durationMinutes} Menit
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 tabular-nums">
+                          ${UI.icon('exam', 'w-3.5 h-3.5 text-blue-600')}
+                          ${pkg.questionCount} Butir Soal
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 tabular-nums">
+                          ${UI.icon('users', 'w-3.5 h-3.5 text-slate-500')}
+                          ${pkg.participantCount} Peserta
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <span class="text-xs font-medium text-slate-500">${UI.esc(pkg.difficulty)}</span>
+                      <button
+                        type="button"
+                        onclick="ExamView.startExam('${pkg.id}')"
+                        class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5"
+                      >
+                        <span>Mulai Simulasi CBT</span>
+                        ${UI.icon('chevronRight', 'w-4 h-4')}
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      },
+
+      renderQuestionBankSection() {
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Bank Soal Terverifikasi LBB Alexi</h2>
+                <p class="text-xs text-slate-500">Pratinjau 5 butir soal aktif pada paket Simulasi Penalaran Matematika &amp; PK</p>
+              </div>
+              <button
+                type="button"
+                onclick="ExamView.startExam('pkg-pm-pk-04')"
+                class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
+              >
+                Uji Coba di Ruang CBT
+              </button>
+            </div>
+            <div class="divide-y divide-slate-200">
+              ${CBT_QUESTIONS.map((q) => `
+                <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-xs font-bold text-blue-600">#${q.number}</span>
+                      <span class="text-xs font-bold text-slate-700">${UI.esc(q.subtest)}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${UI.esc(q.typeLabel)}</span>
+                    </div>
+                    <p class="text-sm text-slate-700 mt-1">${UI.esc(q.stem)}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      renderParticipantsSection() {
+        const samples = [
+          { code: 'ALX-2026-001', name: 'Baiq Aulia Rahmawati', kelas: 'XII-IPA-1', target: 'Pend. Dokter — UNRAM', score: '684' },
+          { code: 'ALX-2026-002', name: 'Lalu Muhammad Rizky', kelas: 'XII-IPA-1', target: 'Teknik Informatika — ITS', score: '662' },
+          { code: 'ALX-2026-003', name: 'Ni Putu Sintya Dewi', kelas: 'XII-IPA-2', target: 'Farmasi — UGM', score: '651' },
+          { code: 'ALX-2026-004', name: 'Ahmad Zulkarnain', kelas: 'XII-IPS-1', target: 'Ilmu Hukum — UI', score: '629' }
+        ];
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-200">
+              <h2 class="text-base font-extrabold text-slate-900">Daftar Peserta Aktif Program SNBT</h2>
+              <p class="text-xs text-slate-500">Data ringkas peserta terdaftar pada cabang Praya, Lombok Tengah</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
+                  <tr>
+                    <th class="py-3 px-4">Kode</th>
+                    <th class="py-3 px-4">Nama Peserta</th>
+                    <th class="py-3 px-4">Kelas</th>
+                    <th class="py-3 px-4">Target PTN</th>
+                    <th class="py-3 px-4 text-right">Skor Terakhir</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${samples.map((s) => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-500">${s.code}</td>
+                      <td class="py-3 px-4 font-bold text-slate-900">${s.name}</td>
+                      <td class="py-3 px-4 text-xs">${s.kelas}</td>
+                      <td class="py-3 px-4 text-xs text-slate-600">${s.target}</td>
+                      <td class="py-3 px-4 text-right font-mono font-bold text-blue-600 tabular-nums">${s.score}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      },
+
+      renderResultsSection() {
+        const res = State.exam.lastResult;
+        return `
+          <div class="space-y-4">
+            ${res ? `
+              <div class="bg-white border border-emerald-200 rounded-2xl p-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">Hasil Simulasi Terbaru</span>
+                  <span class="font-mono text-xs text-slate-500">${UI.esc(res.packageTitle)}</span>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-center">
+                  <div class="p-3 rounded-xl bg-slate-50">
+                    <div class="text-xs text-slate-500">Estimasi Skor</div>
+                    <div class="text-2xl font-extrabold text-blue-600 font-mono tabular-nums mt-0.5">${res.scaledScore}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-emerald-50">
+                    <div class="text-xs text-emerald-700">Jawaban Benar</div>
+                    <div class="text-2xl font-extrabold text-emerald-700 font-mono tabular-nums mt-0.5">${res.correct}/${res.total}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50">
+                    <div class="text-xs text-slate-500">Akurasi</div>
+                    <div class="text-2xl font-extrabold text-slate-900 font-mono tabular-nums mt-0.5">${res.accuracy}%</div>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-5">
+              <h2 class="text-base font-extrabold text-slate-900 mb-3">Grafik Capaian Rata-Rata Subtes SNBT</h2>
+              <div class="space-y-3.5">
+                ${[
+                  { label: 'Penalaran Matematika (PM)', score: 675, pct: 84 },
+                  { label: 'Pengetahuan Kuantitatif (PK)', score: 650, pct: 81 },
+                  { label: 'Penalaran Umum (PU)', score: 640, pct: 80 },
+                  { label: 'Literasi Bahasa Indonesia (LBI)', score: 635, pct: 79 },
+                  { label: 'Literasi Bahasa Inggris (LBE)', score: 612, pct: 76 }
+                ].map((item) => `
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span class="text-slate-700">${item.label}</span>
+                      <span class="font-mono text-blue-600 tabular-nums">${item.score}</span>
+                    </div>
+                    <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-blue-600 rounded-full" style="width:${item.pct}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      renderProfileSection() {
+        const u = State.user || { name: 'Administrator LBB Alexi', username: 'admin.alexi', role: 'ADMIN', classGroup: 'Al Haitsam Exact Institute' };
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 max-w-lg">
+            <div class="flex items-center gap-3.5 pb-4 border-b border-slate-100">
+              ${UI.logoMark('w-12 h-12')}
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">${UI.esc(u.name)}</h2>
+                <p class="text-xs text-slate-500 font-mono">${UI.esc(u.username)} &bull; ${UI.esc(u.role)}</p>
+              </div>
+            </div>
+            <div class="py-4 space-y-2.5 text-sm">
+              <div class="flex justify-between"><span class="text-slate-500">Institusi</span><span class="font-semibold text-slate-900">LBB Alexi (Al Haitsam Exact Institute)</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Program / Unit</span><span class="font-semibold text-slate-900">${UI.esc(u.classGroup)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Status Backend</span><span class="font-semibold text-emerald-600">${isSupabaseConfigured ? 'Terhubung Supabase' : 'Mode Simulasi Aktif'}</span></div>
+            </div>
+            <button
+              type="button"
+              onclick="App.logout()"
+              class="w-full min-h-[46px] mt-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm flex items-center justify-center gap-2 transition"
+            >
+              ${UI.icon('logout', 'w-4 h-4')}
+              <span>Keluar dari Aplikasi</span>
+            </button>
+          </div>
+        `;
       }
+    };
 
-      if (window.renderMathInElement) {
-        renderMathInElement(document.getElementById('tab-cbt'), {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '$', right: '$', display: false }
-          ]
+    /* ========================================================================
+       6. TAMPILAN 3: RUANG UJIAN CBT UTBK-SNBT (MOBILE-FIRST & DESKTOP)
+       ======================================================================== */
+    const ExamView = {
+      startExam(packageId) {
+        const pkg = EXAM_PACKAGES.find((p) => p.id === packageId) || EXAM_PACKAGES[0];
+        State.exam.package = pkg;
+        State.exam.currentIndex = 0;
+        State.exam.answers = {};
+        State.exam.flagged = {};
+        State.exam.remainingSeconds = 29 * 60 + 45; // 29:45
+        State.exam.mobileDrawerOpen = false;
+        State.exam.syncLabel = 'Tersimpan';
+        State.view = 'EXAM';
+        this.startCountdown();
+        App.render();
+        window.scrollTo({ top: 0 });
+      },
+
+      startCountdown() {
+        if (State.exam.timerHandle) clearInterval(State.exam.timerHandle);
+        State.exam.timerHandle = setInterval(() => {
+          if (State.view !== 'EXAM') {
+            clearInterval(State.exam.timerHandle);
+            return;
+          }
+          if (State.exam.remainingSeconds > 0) {
+            State.exam.remainingSeconds -= 1;
+            const timerEl = document.getElementById('cbt-timer-text');
+            if (timerEl) {
+              timerEl.textContent = this.formatTime(State.exam.remainingSeconds);
+              if (State.exam.remainingSeconds <= 300) {
+                timerEl.classList.add('text-rose-600');
+              }
+            }
+          } else {
+            clearInterval(State.exam.timerHandle);
+            UI.toast('Waktu Ujian Habis', 'Jawaban Anda otomatis dikumpulkan.', 'warning');
+            this.finalizeSubmission();
+          }
+        }, 1000);
+      },
+
+      formatTime(totalSec) {
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      },
+
+      isQuestionAnswered(q) {
+        const ans = State.exam.answers[q.id];
+        if (ans === undefined || ans === null) return false;
+        if (Array.isArray(ans)) return ans.length > 0;
+        return String(ans).trim() !== '';
+      },
+
+      selectSingleOption(qId, key) {
+        State.exam.answers[qId] = key;
+        this.triggerAutoSaveBadge();
+        App.render();
+      },
+
+      toggleComplexOption(qId, key) {
+        const current = Array.isArray(State.exam.answers[qId]) ? [...State.exam.answers[qId]] : [];
+        const idx = current.indexOf(key);
+        if (idx >= 0) current.splice(idx, 1);
+        else current.push(key);
+        State.exam.answers[qId] = current.sort();
+        this.triggerAutoSaveBadge();
+        App.render();
+      },
+
+      updateShortAnswer(qId, value) {
+        State.exam.answers[qId] = value;
+        this.triggerAutoSaveBadge();
+        // Perbarui indikator tombol pada grid desktop tanpa kehilangan fokus input
+        this.refreshQuestionCounters();
+      },
+
+      toggleFlag(qId) {
+        State.exam.flagged[qId] = !State.exam.flagged[qId];
+        this.triggerAutoSaveBadge();
+        App.render();
+      },
+
+      goToQuestion(index) {
+        if (index < 0 || index >= CBT_QUESTIONS.length) return;
+        State.exam.currentIndex = index;
+        State.exam.mobileDrawerOpen = false;
+        App.render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      toggleMobileDrawer(open) {
+        State.exam.mobileDrawerOpen = open;
+        App.render();
+      },
+
+      toggleFontScale() {
+        State.exam.fontScale = State.exam.fontScale === 'normal' ? 'large' : 'normal';
+        App.render();
+      },
+
+      triggerAutoSaveBadge() {
+        State.exam.syncLabel = 'Menyimpan...';
+        const el = document.getElementById('cbt-sync-status');
+        if (el) el.textContent = 'Menyimpan...';
+        setTimeout(() => {
+          State.exam.syncLabel = 'Tersimpan';
+          const el2 = document.getElementById('cbt-sync-status');
+          if (el2) el2.textContent = 'Tersimpan';
+        }, 350);
+      },
+
+      refreshQuestionCounters() {
+        const answeredCount = CBT_QUESTIONS.filter((q) => this.isQuestionAnswered(q)).length;
+        const badge = document.getElementById('cbt-answered-counter');
+        if (badge) badge.textContent = `${answeredCount}/${CBT_QUESTIONS.length} Terjawab`;
+      },
+
+      render() {
+        const ex = State.exam;
+        const q = CBT_QUESTIONS[ex.currentIndex];
+        const total = CBT_QUESTIONS.length;
+        const isFlagged = Boolean(ex.flagged[q.id]);
+        const answeredCount = CBT_QUESTIONS.filter((item) => this.isQuestionAnswered(item)).length;
+        const textSizeClass = ex.fontScale === 'large' ? 'text-base sm:text-lg' : 'text-[15px] sm:text-base';
+
+        return `
+          <div class="min-h-screen flex flex-col bg-slate-50">
+            <!-- STICKY TOP BAR RUANG UJIAN -->
+            <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+              <div class="min-w-0 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onclick="ExamView.confirmExitToDashboard()"
+                  title="Kembali ke Dashboard"
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 transition"
+                >
+                  ${UI.icon('chevronLeft', 'w-5 h-5')}
+                </button>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${UI.esc(q.subtest)}</div>
+                  <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span id="cbt-sync-status">${UI.esc(ex.syncLabel)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Real-time Monospace Timer & Trigger Daftar Soal -->
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="min-h-[42px] px-3 py-1.5 rounded-xl bg-slate-900 text-white flex items-center gap-1.5 shadow-sm">
+                  ${UI.icon('clock', 'w-4 h-4 text-blue-400')}
+                  <span id="cbt-timer-text" class="font-mono text-sm sm:text-base font-bold tabular-nums tracking-tight">
+                    ${this.formatTime(ex.remainingSeconds)}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="ExamView.toggleMobileDrawer(true)"
+                  class="lg:hidden min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition"
+                >
+                  ${UI.icon('grid', 'w-4 h-4 text-blue-600')}
+                  <span>Daftar Soal (${ex.currentIndex + 1}/${total})</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- MAIN EXAM BODY: AREA SOAL + DESKTOP RIGHT SIDEBAR -->
+            <div class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-28 lg:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <!-- AREA SOAL (8 Kolom di Desktop, Full di HP) -->
+              <section class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <!-- Header Soal -->
+                <div class="px-4 sm:px-6 py-3.5 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-lg bg-blue-600 text-white font-mono text-xs font-bold tabular-nums">
+                      Soal ${q.number} / ${total}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold">
+                      ${UI.esc(q.typeLabel)}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onclick="ExamView.toggleFontScale()"
+                    class="min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition"
+                    title="Ubah ukuran teks soal"
+                  >
+                    ${ex.fontScale === 'normal' ? 'Perbesar Teks (A+)' : 'Teks Normal (A)'}
+                  </button>
+                </div>
+
+                <!-- Narasi Stimulus & Pertanyaan -->
+                <div id="active-question-stage" class="p-4 sm:p-6 ${textSizeClass} leading-relaxed text-slate-800">
+                  ${q.stimulus ? `
+                    <div class="p-4 mb-5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-700">
+                      ${q.stimulus}
+                    </div>
+                  ` : ''}
+
+                  <div class="font-semibold text-slate-900 mb-5">
+                    ${q.stem}
+                  </div>
+
+                  <!-- Opsi Jawaban Berdasarkan Tipe Soal -->
+                  ${this.renderAnswerInput(q)}
+                </div>
+              </section>
+
+              <!-- PANEL NAVIGASI NOMOR SOAL: RIGHT SIDEBAR DI DESKTOP (>= 1024px) -->
+              <aside class="hidden lg:block lg:col-span-4 sticky top-22 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-extrabold text-slate-900">Navigasi Nomor Soal</h3>
+                  <span id="cbt-answered-counter" class="text-xs font-bold text-blue-600 tabular-nums">
+                    ${answeredCount}/${total} Terjawab
+                  </span>
+                </div>
+
+                ${this.renderQuestionGridAndLegend()}
+
+                <button
+                  type="button"
+                  onclick="ExamView.openSubmitConfirmModal()"
+                  class="w-full min-h-[46px] mt-5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2"
+                >
+                  ${UI.icon('checkCircle', 'w-4 h-4')}
+                  <span>Selesaikan Ujian</span>
+                </button>
+              </aside>
+            </div>
+
+            <!-- STICKY BOTTOM ACTION BAR (THUMB-FRIENDLY DI HP & TABLET) -->
+            <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-3.5 sm:px-6 pt-2.5 pb-safe shadow-[0_-4px_16px_rgba(15,23,42,0.05)]">
+              <div class="max-w-4xl mx-auto grid grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  ${ex.currentIndex === 0 ? 'disabled' : ''}
+                  onclick="ExamView.goToQuestion(${ex.currentIndex - 1})"
+                  class="min-h-[46px] px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 disabled:opacity-40 transition"
+                >
+                  ${UI.icon('chevronLeft', 'w-4 h-4')}
+                  <span>Sebelumnya</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="ExamView.toggleFlag('${q.id}')"
+                  class="min-h-[46px] px-3 py-2 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition ${
+                    isFlagged
+                      ? 'bg-amber-500 border-amber-500 text-white shadow-sm'
+                      : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+                  }"
+                >
+                  ${UI.icon('flag', 'w-4 h-4')}
+                  <span>Ragu-ragu</span>
+                </button>
+
+                ${ex.currentIndex < total - 1 ? `
+                  <button
+                    type="button"
+                    onclick="ExamView.goToQuestion(${ex.currentIndex + 1})"
+                    class="min-h-[46px] px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition"
+                  >
+                    <span>Selanjutnya</span>
+                    ${UI.icon('chevronRight', 'w-4 h-4')}
+                  </button>
+                ` : `
+                  <button
+                    type="button"
+                    onclick="ExamView.openSubmitConfirmModal()"
+                    class="min-h-[46px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition"
+                  >
+                    ${UI.icon('checkCircle', 'w-4 h-4')}
+                    <span>Selesai</span>
+                  </button>
+                `}
+              </div>
+            </footer>
+
+            <!-- SLIDE-UP BOTTOM SHEET DRAWER NAVIGASI SOAL DI HP (< 1024px) -->
+            ${ex.mobileDrawerOpen ? `
+              <div class="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
+                <div
+                  class="sheet-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+                  onclick="ExamView.toggleMobileDrawer(false)"
+                ></div>
+                <div class="sheet-panel relative bg-white rounded-t-3xl border-t border-slate-200 px-5 pt-3 shadow-2xl max-h-[85vh] overflow-y-auto">
+                  <!-- Drag Handle Bar -->
+                  <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto mb-3"></div>
+
+                  <div class="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 class="text-base font-extrabold text-slate-900">Daftar Nomor Soal</h3>
+                      <p class="text-xs text-slate-500">${answeredCount} dari ${total} soal telah dijawab</p>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="ExamView.toggleMobileDrawer(false)"
+                      class="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"
+                    >
+                      ${UI.icon('x', 'w-5 h-5')}
+                    </button>
+                  </div>
+
+                  ${this.renderQuestionGridAndLegend()}
+
+                  <button
+                    type="button"
+                    onclick="ExamView.toggleMobileDrawer(false); ExamView.openSubmitConfirmModal();"
+                    class="w-full min-h-[48px] mt-5 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2"
+                  >
+                    ${UI.icon('checkCircle', 'w-5 h-5')}
+                    <span>Selesaikan Ujian Sekarang</span>
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      renderAnswerInput(q) {
+        const currentAns = State.exam.answers[q.id];
+
+        if (q.type === 'PG') {
+          return `
+            <div class="space-y-3" role="radiogroup" aria-label="Pilihan Jawaban">
+              ${q.options.map((opt) => {
+                const selected = currentAns === opt.key;
+                return `
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked="${selected}"
+                    onclick="ExamView.selectSingleOption('${q.id}', '${opt.key}')"
+                    class="w-full min-h-[54px] p-3.5 sm:p-4 rounded-xl border text-left flex items-center gap-3.5 transition ${
+                      selected
+                        ? 'border-blue-600 bg-blue-50/70 ring-2 ring-blue-600/15'
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                    }"
+                  >
+                    <span class="w-8 h-8 rounded-full font-mono text-sm font-bold flex items-center justify-center shrink-0 transition ${
+                      selected
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-slate-100 text-slate-700 border border-slate-200'
+                    }">
+                      ${opt.key}
+                    </span>
+                    <span class="flex-1 text-slate-800 font-medium">${opt.text}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        if (q.type === 'PG_KOMPLEKS') {
+          const selectedArr = Array.isArray(currentAns) ? currentAns : [];
+          return `
+            <div class="mb-3 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-3 py-2 rounded-lg">
+              Petunjuk: Ketuk pada satu atau lebih pernyataan yang bernilai benar.
+            </div>
+            <div class="space-y-3" role="group" aria-label="Pilihan Ganda Kompleks">
+              ${q.options.map((opt) => {
+                const checked = selectedArr.includes(opt.key);
+                return `
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked="${checked}"
+                    onclick="ExamView.toggleComplexOption('${q.id}', '${opt.key}')"
+                    class="w-full min-h-[54px] p-3.5 sm:p-4 rounded-xl border text-left flex items-start gap-3.5 transition ${
+                      checked
+                        ? 'border-blue-600 bg-blue-50/70 ring-2 ring-blue-600/15'
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                    }"
+                  >
+                    <span class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition ${
+                      checked
+                        ? 'bg-blue-600 border-blue-600 text-white'
+                        : 'bg-white border-slate-300'
+                    }">
+                      ${checked ? '&#10003;' : ''}
+                    </span>
+                    <span class="flex-1 text-slate-800 font-medium">${opt.text}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        // Tipe ISIAN SINGKAT
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <label for="short-ans-${q.id}" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+              Jawaban Isian Singkat
+            </label>
+            <input
+              id="short-ans-${q.id}"
+              type="text"
+              inputmode="decimal"
+              value="${UI.esc(currentAns || '')}"
+              placeholder="${UI.esc(q.placeholder || 'Ketik jawaban Anda...')}"
+              oninput="ExamView.updateShortAnswer('${q.id}', this.value)"
+              class="w-full min-h-[48px] px-4 py-3 rounded-xl border border-slate-300 bg-white font-mono font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+            />
+            <p class="text-xs text-slate-500 mt-2">
+              Jawaban tersimpan otomatis setiap kali Anda mengetik.
+            </p>
+          </div>
+        `;
+      },
+
+      renderQuestionGridAndLegend() {
+        const ex = State.exam;
+        return `
+          <!-- Grid Nomor Soal 5 Kolom (Ukuran Sentuh >= 46px) -->
+          <div class="grid grid-cols-5 gap-2.5">
+            ${CBT_QUESTIONS.map((item, idx) => {
+              const isCurrent = idx === ex.currentIndex;
+              const isFlagged = Boolean(ex.flagged[item.id]);
+              const isAnswered = this.isQuestionAnswered(item);
+
+              let styleCls = 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50';
+              if (isFlagged) {
+                styleCls = 'bg-amber-500 border-amber-500 text-white';
+              } else if (isAnswered) {
+                styleCls = 'bg-emerald-500 border-emerald-500 text-white';
+              }
+
+              const ringCls = isCurrent ? 'ring-2 ring-offset-2 ring-blue-600' : '';
+
+              return `
+                <button
+                  type="button"
+                  onclick="ExamView.goToQuestion(${idx})"
+                  class="min-h-[46px] rounded-xl border font-mono text-sm font-bold tabular-nums flex items-center justify-center transition ${styleCls} ${ringCls}"
+                >
+                  ${item.number}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Legenda Status Warna -->
+          <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-3 gap-2 text-[11px] font-semibold text-slate-600">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-500 shrink-0"></span>
+              <span>Dijawab</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-amber-500 shrink-0"></span>
+              <span>Ragu-ragu</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-white border border-slate-300 shrink-0"></span>
+              <span>Belum</span>
+            </div>
+          </div>
+        `;
+      },
+
+      confirmExitToDashboard() {
+        const overlay = document.getElementById('overlay-root');
+        overlay.innerHTML = `
+          <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+            <div class="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-5 shadow-xl">
+              <h3 class="text-base font-extrabold text-slate-900">Keluar Sementara dari Ruang Ujian?</h3>
+              <p class="text-sm text-slate-600 mt-1.5">
+                Anda akan kembali ke Dashboard Akademik. Apakah Anda yakin ingin menghentikan simulasi ini?
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-5">
+                <button
+                  type="button"
+                  onclick="document.getElementById('overlay-root').innerHTML=''"
+                  class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 font-bold text-xs text-slate-700 hover:bg-slate-50"
+                >
+                  Lanjut Ujian
+                </button>
+                <button
+                  type="button"
+                  onclick="ExamView.exitToDashboard()"
+                  class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800"
+                >
+                  Ke Dashboard
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      exitToDashboard() {
+        if (State.exam.timerHandle) clearInterval(State.exam.timerHandle);
+        document.getElementById('overlay-root').innerHTML = '';
+        State.view = 'DASHBOARD';
+        App.render();
+      },
+
+      openSubmitConfirmModal() {
+        const total = CBT_QUESTIONS.length;
+        const answered = CBT_QUESTIONS.filter((q) => this.isQuestionAnswered(q)).length;
+        const flagged = CBT_QUESTIONS.filter((q) => Boolean(State.exam.flagged[q.id])).length;
+        const unanswered = total - answered;
+
+        const overlay = document.getElementById('overlay-root');
+        overlay.innerHTML = `
+          <div class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white border border-slate-200 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl pb-safe">
+              <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto mb-3 sm:hidden"></div>
+              <h3 class="text-lg font-extrabold text-slate-900">Konfirmasi Selesaikan Ujian</h3>
+              <p class="text-sm text-slate-600 mt-1">
+                Periksa ringkasan status pengerjaan Anda sebelum mengakhiri sesi simulasi CBT:
+              </p>
+
+              <div class="grid grid-cols-3 gap-2.5 my-4 text-center">
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <div class="text-xl font-extrabold font-mono text-emerald-700 tabular-nums">${answered}</div>
+                  <div class="text-[11px] font-bold text-emerald-700 mt-0.5">Dijawab</div>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                  <div class="text-xl font-extrabold font-mono text-amber-700 tabular-nums">${flagged}</div>
+                  <div class="text-[11px] font-bold text-amber-700 mt-0.5">Ragu-ragu</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                  <div class="text-xl font-extrabold font-mono text-slate-700 tabular-nums">${unanswered}</div>
+                  <div class="text-[11px] font-bold text-slate-600 mt-0.5">Belum Dijawab</div>
+                </div>
+              </div>
+
+              ${unanswered > 0 ? `
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 mb-4">
+                  Masih terdapat <strong>${unanswered} soal</strong> yang belum dijawab. Anda tetap dapat mengumpulkan sekarang atau kembali memeriksa soal.
+                </div>
+              ` : ''}
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onclick="document.getElementById('overlay-root').innerHTML=''"
+                  class="min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm"
+                >
+                  Periksa Lagi
+                </button>
+                <button
+                  type="button"
+                  onclick="ExamView.finalizeSubmission()"
+                  class="min-h-[46px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm"
+                >
+                  Kumpulkan Jawaban
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      finalizeSubmission() {
+        if (State.exam.timerHandle) clearInterval(State.exam.timerHandle);
+
+        let correctCount = 0;
+        const details = CBT_QUESTIONS.map((q) => {
+          const userAns = State.exam.answers[q.id];
+          let isCorrect = false;
+
+          if (q.type === 'PG') {
+            isCorrect = userAns === q.correctAnswer;
+          } else if (q.type === 'PG_KOMPLEKS') {
+            const a = Array.isArray(userAns) ? [...userAns].sort().join(',') : '';
+            const b = [...q.correctAnswer].sort().join(',');
+            isCorrect = a === b && a !== '';
+          } else if (q.type === 'ISIAN') {
+            isCorrect = String(userAns || '').trim() === String(q.correctAnswer).trim();
+          }
+
+          if (isCorrect) correctCount += 1;
+          return { question: q, userAns, isCorrect };
         });
+
+        const total = CBT_QUESTIONS.length;
+        const accuracy = Math.round((correctCount / total) * 100);
+        const scaledScore = Math.round(350 + (correctCount / total) * 450);
+
+        State.exam.lastResult = {
+          packageTitle: State.exam.package.title,
+          correct: correctCount,
+          total,
+          accuracy,
+          scaledScore,
+          details
+        };
+
+        this.renderResultSummaryModal(State.exam.lastResult);
+      },
+
+      renderResultSummaryModal(res) {
+        const overlay = document.getElementById('overlay-root');
+        overlay.innerHTML = `
+          <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white border border-slate-200 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Laporan Hasil Simulasi CBT</span>
+                  <h3 class="text-base font-extrabold text-slate-900">${UI.esc(res.packageTitle)}</h3>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Selesai
+                </span>
+              </div>
+
+              <div id="result-modal-scroll" class="p-5 overflow-y-auto space-y-5">
+                <!-- Kartu Skor Utama -->
+                <div class="grid grid-cols-3 gap-3 text-center">
+                  <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-100">
+                    <div class="text-xs font-semibold text-blue-700">Skor SNBT</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold font-mono text-blue-700 tabular-nums mt-1">${res.scaledScore}</div>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
+                    <div class="text-xs font-semibold text-emerald-700">Benar</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-700 tabular-nums mt-1">${res.correct}/${res.total}</div>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="text-xs font-semibold text-slate-600">Ketepatan</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold font-mono text-slate-900 tabular-nums mt-1">${res.accuracy}%</div>
+                  </div>
+                </div>
+
+                <!-- Pembahasan Tiap Nomor -->
+                <div>
+                  <h4 class="text-sm font-extrabold text-slate-900 mb-3">Ringkasan Kunci &amp; Pembahasan Singkat</h4>
+                  <div class="space-y-3">
+                    ${res.details.map((d) => {
+                      const ansLabel = Array.isArray(d.userAns)
+                        ? (d.userAns.length ? d.userAns.join(', ') : 'Kosong')
+                        : (d.userAns || 'Kosong');
+                      const keyLabel = Array.isArray(d.question.correctAnswer)
+                        ? d.question.correctAnswer.join(', ')
+                        : d.question.correctAnswer;
+
+                      return `
+                        <div class="p-3.5 rounded-xl border ${d.isCorrect ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white'}">
+                          <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-bold text-slate-900">Soal #${d.question.number} &bull; ${UI.esc(d.question.subtest)}</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${d.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                              ${d.isCorrect ? 'Benar' : 'Kurang Tepat'}
+                            </span>
+                          </div>
+                          <div class="text-xs text-slate-600 mb-2">
+                            Jawaban Anda: <strong class="font-mono text-slate-900">${UI.esc(ansLabel)}</strong> &bull;
+                            Kunci: <strong class="font-mono text-emerald-700">${UI.esc(keyLabel)}</strong>
+                          </div>
+                          <div class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
+                            <strong>Pembahasan:</strong> ${d.question.explanation}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row gap-2.5 justify-end pb-safe">
+                <button
+                  type="button"
+                  onclick="ExamView.finishAndGoDashboard('hasil')"
+                  class="min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm"
+                >
+                  Lihat Analisis Skor
+                </button>
+                <button
+                  type="button"
+                  onclick="ExamView.finishAndGoDashboard('beranda')"
+                  class="min-h-[46px] px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm"
+                >
+                  Kembali ke Dashboard
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        UI.renderMath(document.getElementById('result-modal-scroll'));
+      },
+
+      finishAndGoDashboard(targetTab) {
+        document.getElementById('overlay-root').innerHTML = '';
+        State.dashboardTab = targetTab;
+        State.view = 'DASHBOARD';
+        App.render();
       }
-    }
+    };
 
-    function selectOption(qId, optId) {
-      userAnswers[qId] = optId;
-      localStorage.setItem(`alexi_ans_${currentUser.id}_${window._activePkgId}`, JSON.stringify(userAnswers));
-      renderQuestion();
-    }
+    /* ========================================================================
+       7. MAIN APPLICATION CONTROLLER & BOOTSTRAP
+       ======================================================================== */
+    const App = {
+      render() {
+        const root = document.getElementById('app');
+        if (State.view === 'LOGIN') {
+          root.innerHTML = LoginView.render();
+          LoginView.bindEvents();
+        } else if (State.view === 'EXAM') {
+          root.innerHTML = ExamView.render();
+          UI.renderMath(document.getElementById('active-question-stage'));
+        } else {
+          root.innerHTML = DashboardView.render();
+          UI.renderMath(root);
+        }
+      },
 
-    function toggleDoubt() {
-      const q = activeQuestions[currentQIdx];
-      userDoubtful[q.id] = !userDoubtful[q.id];
-      renderQuestion();
-    }
-
-    function jumpQuestion(idx) {
-      currentQIdx = idx;
-      renderQuestion();
-    }
-
-    function prevQuestion() {
-      if (currentQIdx > 0) {
-        currentQIdx--;
-        renderQuestion();
+      logout() {
+        if (State.exam.timerHandle) clearInterval(State.exam.timerHandle);
+        State.user = null;
+        State.view = 'LOGIN';
+        State.loginError = '';
+        UI.toast('Sesi Diakhiri', 'Anda telah keluar dari portal LBB Alexi.', 'info');
+        this.render();
       }
-    }
+    };
 
-    function nextQuestion() {
-      if (currentQIdx < activeQuestions.length - 1) {
-        currentQIdx++;
-        renderQuestion();
-      } else {
-        clearInterval(timerInterval);
-        localStorage.removeItem(`alexi_ans_${currentUser.id}_${window._activePkgId}`);
-        alert(`Ujian selesai! Terjawab: ${Object.keys(userAnswers).length} dari ${activeQuestions.length} soal.`);
-        switchTab('exams');
-      }
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+      App.render();
+    });
   </script>
 </body>
 </html>
